@@ -1,6 +1,6 @@
 # Analysis code for the 2025 HBTKA e-commerce study
 
-This package accompanies the revised manuscript *Classification of e-commerce use in Türkiye with machine learning: a study of individual, digital, and household characteristics*.
+This package accompanies the manuscript *Classification of e-commerce use in Türkiye with machine learning: a study of individual, digital, and household characteristics*.
 
 ## Setup
 
