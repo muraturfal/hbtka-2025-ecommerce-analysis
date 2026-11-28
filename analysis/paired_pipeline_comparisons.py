@@ -42,11 +42,13 @@ def main():
             if corrected_se <= 0:
                 raise ValueError(f"Cannot estimate corrected variance for {candidate} versus {reference}.")
             df = len(delta) - 1
+            t_statistic = difference / corrected_se
             margin = float(t.ppf(.975, df)) * corrected_se
             rows.append({
                 "metric": metric, "reference": reference, "candidate": candidate,
                 "difference": difference, "low": difference - margin, "high": difference + margin,
-                "p": float(2 * t.sf(abs(difference / corrected_se), df)),
+                "t_statistic": t_statistic, "degrees_of_freedom": df,
+                "p": float(2 * t.sf(abs(t_statistic), df)),
             })
         for row, adjusted in zip(rows, holm_adjust(np.array([r["p"] for r in rows])), strict=True):
             row["holm_p"] = float(adjusted)

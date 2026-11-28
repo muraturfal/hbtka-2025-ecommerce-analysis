@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import matthews_corrcoef
+from sklearn.metrics import auc, matthews_corrcoef, precision_recall_curve
 
 from expanded_feature_selection import METHODS, PLAN, file_sha256, load_json, load_reference, protocol, verified_reference
 from expanded_feature_selection import OUTPUT as EXPANDED
@@ -14,7 +14,10 @@ from proxy_sensitivity import PRIVATE, WORK, write_json
 
 OUTPUT = WORK / "outer_fold_diagnostics"
 SELECTED = "Nested_selection"
-METRICS = ("f1", "roc_auc", "precision", "recall", "balanced_accuracy", "mcc", "pr_auc", "brier")
+METRICS = (
+    "f1", "roc_auc", "precision", "recall", "balanced_accuracy", "mcc",
+    "average_precision", "pr_auc", "brier",
+)
 
 
 def scores_at_threshold(y, probabilities, threshold):
@@ -84,6 +87,9 @@ def evaluate():
         for pipeline, (row, probability) in data.items():
             threshold = row["threshold"]
             metrics = core.outer_metrics(target, probability, threshold)
+            metrics["average_precision"] = metrics.pop("pr_auc")
+            precision, recall, _ = precision_recall_curve(target, probability)
+            metrics["pr_auc"] = float(auc(recall, precision))
             metrics["mcc"] = float(matthews_corrcoef(target, probability >= threshold))
             all_metrics.append({"pipeline": pipeline, "fold": fold, "threshold": threshold, **metrics})
             measures = WeightedMeasures(target, probability, threshold)
@@ -135,7 +141,8 @@ def evaluate():
         "bootstrap_replicates": N_BOOTSTRAPS,
         "bootstrap_seed": SEED,
         "intervals": "95% percentile intervals from paired household resampling within each validation fold",
-        "pr_summary": "Average precision",
+        "average_precision": "Average precision on each outer validation fold",
+        "pr_auc": "Trapezoidal area under the precision-recall curve on each outer validation fold",
         "calibration": "Ten equal-width bins of pooled outer-validation predictions",
         "threshold_sweep": "Descriptive only. Each fold retains its inner-selected model and original probabilities.",
         "outputs": {name: file_sha256(OUTPUT / name) for name in frames},
