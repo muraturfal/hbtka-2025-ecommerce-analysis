@@ -44,9 +44,11 @@ Run an individual stage by adding `--stage` and its name. Start with `prepare`, 
 | `proxy` | Five-fold nested performance and fold-level SHAP rankings by predictor set in `proxy_results/`. The 5–30 grid is held constant across predictor sets for Table 4. |
 | `references` | Majority and reduced logistic baselines in `reference_results/`. The one-variable logistic baseline is generated in `proxy`. Conditional household-bootstrap intervals are saved in `analysis_intervals/` and `reference_intervals/`. |
 | `feature_selection` | Separate SHAP and permutation analyses for 5, 10, 15, 20, 30, 40, 50, and 60 predictors, including the one-standard-error check and stability summaries in `feature_selection_expanded/` |
-| `diagnostics` | Expanded-grid pipeline scores and selected procedure (Tables 2, 3 and 5), corrected paired comparisons, calibration, and threshold diagnostics. Fig 1 and Fig 4 are written to `outer_fold_diagnostics/`. |
+| `diagnostics` | Expanded-grid scores (Tables 2, 3 and 5), including average precision and trapezoidal PR-AUC, two-sided corrected paired comparisons, calibration, and threshold diagnostics. Fig 1 and Fig 4 are written to `outer_fold_diagnostics/`. |
 | `permutation` | Comparisons of 3 and 30 permutations and alternate ranking thresholds in `permutation_threshold_audit/` |
 | `shap` | Full-sample model selection in `full_data_explanation/`. Fold-level rank comparisons, category summaries (S1 Table), and Fig 2, Fig 3 and Fig 5 are written to `shap_explanation_audit/`. |
+
+The diagnostics report `average_precision` and `pr_auc` separately in the fold-level and summary CSV files. The PR-AUC column uses trapezoidal integration of the precision–recall curve in each outer fold. The corrected comparison CSV reports the t statistic, degrees of freedom, two-sided p-value, and Holm-adjusted p-value for each contrast.
 
 Keep the results directory local. It contains an analytical workbook and row-level validation predictions under `private/`. Those files are used to calculate the reported aggregates and remain subject to TurkStat's data-use terms.
 
